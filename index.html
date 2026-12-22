@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>数学公式圣诞树 · Merry Christmas</title>
+  <meta name="description" content="16 层高年级手写数学公式点亮的冬夜圣诞树：轻触树顶金星开启专属圣诞贺卡与星尘烟花，摇晃玻璃雪球，聆听水晶八音盒，支持一键保存 4K 锁屏壁纸。" />
+  <meta name="theme-color" content="#020305" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Math Christmas Tree" />
+
+  <!-- Open Graph & WeChat Share Metadata -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="数学公式圣诞树 · Merry Christmas" />
+  <meta property="og:description" content="轻触树顶金星收下专属冬夜祝福，摇晃雪球、点亮 16 层高年级手写数学公式，聆听水晶八音盒。" />
+  <meta property="og:url" content="https://wilsonping.github.io/math-christmas-tree/" />
+  <meta property="og:image" content="https://wilsonping.github.io/math-christmas-tree/assets/tree-4k.png" />
+  <meta property="og:image:width" content="2160" />
+  <meta property="og:image:height" content="3840" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="数学公式圣诞树 · Merry Christmas" />
+  <meta name="twitter:description" content="16 层高年级手写数学公式圣诞树 · 玻璃雪球 · 水晶八音盒 · 4K 锁屏壁纸" />
+  <meta name="twitter:image" content="https://wilsonping.github.io/math-christmas-tree/assets/tree-4k.png" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="assets/tree-web.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-atmosphere="classic">
+  <!-- Dynamic Atmosphere Backdrop (Classic Black / Aurora Night / Warm Candlelight) -->
+  <div class="atmosphere-bg" aria-hidden="true">
+    <div class="atmo-layer atmo-classic"></div>
+    <div class="atmo-layer atmo-aurora">
+      <div class="aurora-ribbon r1"></div>
+      <div class="aurora-ribbon r2"></div>
+      <div class="aurora-ribbon r3"></div>
+    </div>
+    <div class="atmo-layer atmo-candlelight">
+      <div class="candle-glow c1"></div>
+      <div class="candle-glow c2"></div>
+      <div class="candle-glow c3"></div>
+    </div>
+    <div class="starfield-subtle"></div>
+  </div>
+
+  <!-- Main Stage: Pure Tree Composition (Always Centered Above Bottom Dock) -->
+  <main class="stage-viewport">
+    <div id="tree-stage" class="tree-stage">
+      <!-- 16-Tier Top-to-Bottom Illumination Layer -->
+      <div id="tree-reveal" class="tree-reveal">
+        <picture class="tree-picture">
+          <source srcset="assets/tree-web.webp" type="image/webp" />
+          <img
+            id="tree-img"
+            src="assets/tree-web.png"
+            alt="高年级数学手写公式圣诞树 · Merry Christmas"
+            width="1200"
+            height="2133"
+            decoding="async"
+            fetchpriority="high"
+            draggable="false"
+          />
+        </picture>
+        <div id="reveal-wave" class="reveal-wave" aria-hidden="true"></div>
+      </div>
+
+      <!-- Tree-Top Golden Star Interactive Hotspot (Aligned to exact 50%, 12.95%) -->
+      <button
+        type="button"
+        id="star-hotspot"
+        class="star-hotspot"
+        aria-label="点亮树顶金星，打开隐藏圣诞贺卡与星尘烟花"
+      >
+        <span class="star-halo" aria-hidden="true"></span>
+        <span class="star-flare" aria-hidden="true"></span>
+        <span class="star-ring" aria-hidden="true"></span>
+      </button>
+    </div>
+  </main>
+
+  <!-- 60fps Full-Screen Snow Globe, Stardust Trail & Fireworks Canvas -->
+  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Frosted-Glass Bottom Control Dock -->
+  <nav class="dock" aria-label="互动控制栏">
+    <button type="button" id="btn-light" class="dock-btn" title="重播逐层点亮开场">
+      <span class="dock-ic" aria-hidden="true">✦</span>
+      <span>点亮</span>
+    </button>
+    <button type="button" id="btn-snow" class="dock-btn" title="摇晃玻璃雪球">
+      <span class="dock-ic" aria-hidden="true">❄</span>
+      <span>摇雪球</span>
+    </button>
+    <button type="button" id="btn-atmo" class="dock-btn" title="切换氛围背景">
+      <span class="dock-ic" aria-hidden="true">◐</span>
+      <span id="atmo-label">氛围</span>
+    </button>
+    <button type="button" id="btn-music" class="dock-btn" title="播放或暂停水晶八音盒" aria-pressed="false">
+      <span class="dock-ic music-ic" aria-hidden="true">♪</span>
+      <span>八音盒</span>
+    </button>
+    <button type="button" id="btn-wallpaper" class="dock-btn dock-btn-gold" title="保存 4K 锁屏壁纸">
+      <span class="dock-ic" aria-hidden="true">↓</span>
+      <span>4K壁纸</span>
+    </button>
+  </nav>
+
+  <!-- Hidden Black-Gold Christmas Greeting Card Modal (Opened via Tree-Top Star) -->
+  <div id="greeting-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="card-heading">
+    <div class="greeting-card">
+      <button type="button" id="btn-close-card" class="modal-close" aria-label="关闭贺卡">✕</button>
+
+      <div class="card-crest" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="38" height="38">
+          <path d="M32 6 L38.2 22.8 L56 24.2 L42.4 35.6 L46.6 53 L32 43.4 L17.4 53 L21.6 35.6 L8 24.2 L25.8 22.8 Z"
+                fill="none" stroke="#f5d078" stroke-width="2.6" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="card-eyebrow">MERRY CHRISTMAS · WINTER EQUATIONS</div>
+      <h2 id="card-heading" class="card-salutation">
+        To <span id="card-to-display">宁宁（Angeline）</span>：
+      </h2>
+
+      <div class="card-divider" aria-hidden="true"><span>✦</span></div>
+
+      <div id="card-poem" class="card-poem">
+        <p>这学期两篇大论文辛苦了，从一遍遍改结构到卡着字数核对细节，你真的很认真。</p>
+        <p>用十六层公式和哈密顿方程搭了这棵树，算是把我最熟悉的东西，换成只属于你的圣诞灯。</p>
+        <p>祝你圣诞快乐，接下来好好歇一歇，少点焦虑，稳稳拿到想要的 First Class，一直开心。</p>
+      </div>
+
+      <div class="card-sign-row">
+        <div class="card-sign">
+          — <span id="card-from-display">Wilson</span>
+        </div>
+        <div class="seven-wrap">
+          <div id="seven-bubble" class="seven-bubble" role="status" aria-live="polite">
+            Seven 认证：今晚不改论文，只管开心。
+          </div>
+          <button
+            type="button"
+            id="btn-seven"
+            class="seven-btn"
+            title="Seven 彩蛋"
+            aria-label="点击迷你西高地 Seven 查看彩蛋"
+          >
+            <!-- Minimalist Champagne-Gold Westie (Seven) Fine Line-Art SVG -->
+            <svg viewBox="0 0 44 36" width="32" height="26" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <!-- Pointed Westie ears & fluffy head -->
+              <path d="M13 13 L11.2 5.8 L17.2 9.4 L21.4 9.2 L25.8 5.6 L25 12.6" />
+              <!-- Fluffy cheek & muzzle -->
+              <path d="M13 13 C10.4 14.4 9.8 17.5 11.4 19.6 C13 21.4 16.5 21.6 19.2 21.2" />
+              <path d="M25 12.6 C27.2 14.2 27.2 17.4 25.4 19.4" />
+              <!-- Eyes & little nose -->
+              <circle cx="15.2" cy="14.5" r="0.7" fill="currentColor" stroke="none" />
+              <circle cx="20.8" cy="14.4" r="0.7" fill="currentColor" stroke="none" />
+              <path d="M16.8 17.2 L18.4 17.2 L17.6 18.2 Z" fill="currentColor" stroke="none" />
+              <!-- Compact fluffy body & perked upright Westie tail -->
+              <path d="M19.2 21.2 L29.6 20.6 C32.8 20.4 34.4 18.2 35.6 13.8 C36.6 16.6 36.2 20.8 34.2 23.6" />
+              <path d="M14.4 20.8 L14.4 30.2 M18.4 21.5 L18.4 30.2 M28.6 23.6 L28.6 30.2 M32.8 23.6 L32.8 30.2" />
+              <path d="M18.4 26.8 L28.6 26.6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <p id="card-footnote" class="card-footnote">
+        Merry Christmas, Angeline — no deadlines tonight.
+      </p>
+
+      <!-- Inline Recipient & Sender Customization -->
+      <div class="card-customize">
+        <label class="card-field">
+          <span>收件人 To</span>
+          <input id="input-to" type="text" maxlength="24" placeholder="留空即宁宁专属版，或输入好友名字" autocomplete="off" />
+        </label>
+        <label class="card-field">
+          <span>落款 From</span>
+          <input id="input-from" type="text" maxlength="24" placeholder="Wilson" autocomplete="off" />
+        </label>
+      </div>
+
+      <div class="card-actions">
+        <button type="button" id="btn-copy-link" class="card-btn primary">✦ 复制专属链接</button>
+        <button type="button" id="btn-card-firework" class="card-btn ghost">再放一次烟花</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4K Lockscreen Wallpaper Preview Modal (For WeChat / Mobile Long-Press Save) -->
+  <div id="wallpaper-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wp-title">
+    <div class="wallpaper-card">
+      <div class="wp-head">
+        <div>
+          <h2 id="wp-title" class="wp-title">4K 超清锁屏壁纸</h2>
+          <p class="wp-sub">2160 × 3840 · 长按下方图片即可保存至手机相册</p>
+        </div>
+        <button type="button" id="btn-close-wp" class="modal-close inline" aria-label="关闭壁纸预览">✕</button>
+      </div>
+
+      <div class="wp-preview-box">
+        <img id="wp-preview-img" alt="4K 数学公式圣诞树锁屏壁纸" />
+      </div>
+
+      <div class="wp-actions">
+        <a id="wp-direct-dl" href="assets/tree-4k.png" download="math-christmas-tree-4k.png" class="card-btn primary">直接下载 4K 原图</a>
+        <button type="button" id="btn-close-wp-2" class="card-btn ghost">返回圣诞树</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Floating Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
