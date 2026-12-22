@@ -42,12 +42,12 @@
       <div class="candle-glow c3"></div>
     </div>
     <div class="starfield-subtle"></div>
+    <div class="cinema-vignette"></div>
   </div>
 
-  <!-- Main Stage: Pure Tree Composition (Always Centered Above Bottom Dock) -->
+  <!-- Full-Bleed Pure Art Stage -->
   <main class="stage-viewport">
     <div id="tree-stage" class="tree-stage">
-      <!-- 16-Tier Top-to-Bottom Illumination Layer -->
       <div id="tree-reveal" class="tree-reveal">
         <picture class="tree-picture">
           <source srcset="assets/tree-web.webp" type="image/webp" />
@@ -65,7 +65,7 @@
         <div id="reveal-wave" class="reveal-wave" aria-hidden="true"></div>
       </div>
 
-      <!-- Tree-Top Golden Star Interactive Hotspot (Aligned to exact 50%, 12.95%) -->
+      <!-- Tree-Top Golden Star Subtle Interactive Hotspot (50%, 12.95%) -->
       <button
         type="button"
         id="star-hotspot"
@@ -74,7 +74,6 @@
       >
         <span class="star-halo" aria-hidden="true"></span>
         <span class="star-flare" aria-hidden="true"></span>
-        <span class="star-ring" aria-hidden="true"></span>
       </button>
     </div>
   </main>
@@ -82,29 +81,51 @@
   <!-- 60fps Full-Screen Snow Globe, Stardust Trail & Fireworks Canvas -->
   <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
 
-  <!-- Minimal Frosted-Glass Bottom Control Dock -->
-  <nav class="dock" aria-label="互动控制栏">
-    <button type="button" id="btn-light" class="dock-btn" title="重播逐层点亮开场">
-      <span class="dock-ic" aria-hidden="true">✦</span>
-      <span>点亮</span>
+  <!-- Collapsible Bottom-Right Liquid-Glass Control Cluster (Collapsed by Default) -->
+  <div id="dock-cluster" class="dock-cluster" data-open="false">
+    <nav id="dock-tray" class="dock-tray" aria-label="互动控制栏" aria-hidden="true">
+      <button type="button" id="btn-light" class="dock-btn" title="重播逐层点亮开场" tabindex="-1">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z"/></svg>
+        <span>点亮</span>
+      </button>
+      <button type="button" id="btn-snow" class="dock-btn" title="摇晃玻璃雪球" tabindex="-1">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.8L12 7l2.5-2.2M9.5 19.2L12 17l2.5 2.2"/></svg>
+        <span class="lbl-full">摇雪球</span>
+        <span class="lbl-short">雪球</span>
+      </button>
+      <button type="button" id="btn-atmo" class="dock-btn" title="切换氛围背景" tabindex="-1">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+        <span id="atmo-label">氛围</span>
+      </button>
+      <button type="button" id="btn-music" class="dock-btn" title="播放或暂停水晶八音盒" aria-pressed="false" tabindex="-1">
+        <svg class="ic music-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
+        <span class="lbl-full">八音盒</span>
+        <span class="lbl-short">音乐</span>
+      </button>
+      <button type="button" id="btn-wallpaper" class="dock-btn dock-btn-gold" title="保存 4K 锁屏壁纸" tabindex="-1">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
+        <span class="lbl-full">4K壁纸</span>
+        <span class="lbl-short">4K</span>
+      </button>
+    </nav>
+
+    <button
+      type="button"
+      id="btn-dock-toggle"
+      class="dock-orb"
+      aria-expanded="false"
+      aria-controls="dock-tray"
+      aria-label="展开或收起互动控制栏"
+      title="展开互动控制"
+    >
+      <svg class="orb-ic-star" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3.5l1.7 5.8 5.8 1.7-5.8 1.7-1.7 5.8-1.7-5.8-5.8-1.7 5.8-1.7z"/>
+      </svg>
+      <svg class="orb-ic-close" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 7l10 10M17 7L7 17"/>
+      </svg>
     </button>
-    <button type="button" id="btn-snow" class="dock-btn" title="摇晃玻璃雪球">
-      <span class="dock-ic" aria-hidden="true">❄</span>
-      <span>摇雪球</span>
-    </button>
-    <button type="button" id="btn-atmo" class="dock-btn" title="切换氛围背景">
-      <span class="dock-ic" aria-hidden="true">◐</span>
-      <span id="atmo-label">氛围</span>
-    </button>
-    <button type="button" id="btn-music" class="dock-btn" title="播放或暂停水晶八音盒" aria-pressed="false">
-      <span class="dock-ic music-ic" aria-hidden="true">♪</span>
-      <span>八音盒</span>
-    </button>
-    <button type="button" id="btn-wallpaper" class="dock-btn dock-btn-gold" title="保存 4K 锁屏壁纸">
-      <span class="dock-ic" aria-hidden="true">↓</span>
-      <span>4K壁纸</span>
-    </button>
-  </nav>
+  </div>
 
   <!-- 4K Lockscreen Wallpaper Preview Modal (For WeChat / Mobile Long-Press Save) -->
   <div id="wallpaper-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wp-title">
@@ -123,7 +144,7 @@
 
       <div class="wp-actions">
         <a id="wp-direct-dl" href="assets/tree-4k.png" download="math-christmas-tree-4k.png" class="card-btn primary">直接下载 4K 原图</a>
-        <button type="button" id="btn-close-wp-2" class="card-btn ghost">返回圣诞树</button>
+        <button type="button" id="btn-close-wp-2" class="card-btn ghost">返回</button>
       </div>
     </div>
   </div>

@@ -9,6 +9,9 @@
     treeImg: $('tree-img'),
     starHotspot: $('star-hotspot'),
     canvas: $('fx-canvas'),
+    dockCluster: $('dock-cluster'),
+    dockTray: $('dock-tray'),
+    btnDockToggle: $('btn-dock-toggle'),
     btnLight: $('btn-light'),
     btnSnow: $('btn-snow'),
     btnAtmo: $('btn-atmo'),
@@ -30,6 +33,7 @@
   ];
 
   const state = {
+    dockOpen: false,
     atmoIdx: 0,
     musicPlaying: false,
     lightingRaf: null,
@@ -37,6 +41,16 @@
     lastShakeAt: 0,
     toastTimer: null
   };
+
+  function setDockOpen(open) {
+    state.dockOpen = Boolean(open);
+    els.dockCluster.setAttribute('data-open', String(state.dockOpen));
+    els.btnDockToggle.setAttribute('aria-expanded', String(state.dockOpen));
+    els.dockTray.setAttribute('aria-hidden', String(!state.dockOpen));
+    els.dockTray.querySelectorAll('.dock-btn').forEach((btn) => {
+      btn.setAttribute('tabindex', state.dockOpen ? '0' : '-1');
+    });
+  }
 
   // ── Toast ──
   function showToast(msg, ms) {
@@ -77,29 +91,41 @@
   }
 
   function createSnowflake(randomY) {
-    // 3 depth layers: 0 = far, 1 = mid, 2 = near
-    const depthRoll = Math.random();
-    const layer = depthRoll < 0.48 ? 0 : depthRoll < 0.84 ? 1 : 2;
-    const radius = layer === 0 ? 0.9 + Math.random() * 1.0 : layer === 1 ? 1.8 + Math.random() * 1.4 : 2.8 + Math.random() * 2.1;
-    const baseVy = layer === 0 ? 0.32 + Math.random() * 0.25 : layer === 1 ? 0.65 + Math.random() * 0.45 : 1.05 + Math.random() * 0.65;
-    const alpha = layer === 0 ? 0.28 + Math.random() * 0.24 : layer === 1 ? 0.48 + Math.random() * 0.28 : 0.72 + Math.random() * 0.25;
+    // 4 depth planes: 0 = micro far dust, 1 = mid-far, 2 = mid-near bokeh, 3 = dreamy soft foreground bokeh
+    const roll = Math.random();
+    const layer = roll < 0.42 ? 0 : roll < 0.72 ? 1 : roll < 0.91 ? 2 : 3;
+    const radius =
+      layer === 0 ? 0.55 + Math.random() * 0.55
+      : layer === 1 ? 1.15 + Math.random() * 0.75
+      : layer === 2 ? 2.0 + Math.random() * 1.1
+      : 3.4 + Math.random() * 1.8;
+    const baseVy =
+      layer === 0 ? 0.22 + Math.random() * 0.18
+      : layer === 1 ? 0.48 + Math.random() * 0.32
+      : layer === 2 ? 0.78 + Math.random() * 0.45
+      : 1.05 + Math.random() * 0.55;
+    const alpha =
+      layer === 0 ? 0.18 + Math.random() * 0.2
+      : layer === 1 ? 0.34 + Math.random() * 0.24
+      : layer === 2 ? 0.48 + Math.random() * 0.24
+      : 0.22 + Math.random() * 0.22;
     return {
       x: Math.random() * viewW,
-      y: randomY ? Math.random() * viewH : -10 - Math.random() * 30,
-      vx: (Math.random() - 0.5) * 0.35,
+      y: randomY ? Math.random() * viewH : -14 - Math.random() * 34,
+      vx: (Math.random() - 0.5) * 0.26,
       vy: baseVy,
       baseVy,
       r: radius,
       layer,
       alpha,
       phase: Math.random() * Math.PI * 2,
-      phaseSpeed: 0.012 + Math.random() * 0.02
+      phaseSpeed: 0.009 + Math.random() * 0.016
     };
   }
 
   function initSnowflakes() {
     snowflakes.length = 0;
-    const count = viewW < 600 ? 96 : 138;
+    const count = viewW < 600 ? 108 : 156;
     for (let i = 0; i < count; i++) {
       snowflakes.push(createSnowflake(true));
     }
@@ -140,40 +166,44 @@
   }
 
   function spawnSparkleBurst(x, y, count, palette) {
-    const colors = palette || ['#ffe6a3', '#f5d078', '#5eead4', '#ffffff'];
+    const colors = palette || ['#fae3aa', '#edd08c', '#5eead4', '#ffffff'];
     for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.38;
-      const speed = 1.2 + Math.random() * 3.4;
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      const speed = 0.95 + Math.random() * 2.6;
       sparks.push({
         x,
         y,
+        px: x,
+        py: y,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 0.4,
-        r: 1.3 + Math.random() * 1.9,
+        vy: Math.sin(angle) * speed - 0.3,
+        r: 1.05 + Math.random() * 1.45,
         life: 1,
-        decay: 0.018 + Math.random() * 0.016,
+        decay: 0.015 + Math.random() * 0.012,
         color: colors[i % colors.length],
-        gravity: 0.04,
+        gravity: 0.028,
         kind: 'star'
       });
     }
   }
 
   function spawnFireworkWave(x, y, count, speedScale) {
-    const colors = ['#ffe6a3', '#f5c451', '#fbbf24', '#5eead4', '#34d399', '#ffffff'];
+    const colors = ['#fae3aa', '#edd08c', '#f5c451', '#7ee8d4', '#5eead4', '#fff8e7'];
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = (1.6 + Math.random() * 4.8) * (speedScale || 1);
+      const speed = (1.3 + Math.random() * 3.8) * (speedScale || 1);
       sparks.push({
         x,
         y,
+        px: x,
+        py: y,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 0.9,
-        r: 1.4 + Math.random() * 2.4,
+        vy: Math.sin(angle) * speed - 0.75,
+        r: 1.15 + Math.random() * 1.9,
         life: 1,
-        decay: 0.011 + Math.random() * 0.012,
+        decay: 0.0095 + Math.random() * 0.01,
         color: colors[Math.floor(Math.random() * colors.length)],
-        gravity: 0.052,
+        gravity: 0.036,
         kind: 'firework'
       });
     }
@@ -291,13 +321,14 @@
       else if (f.x > viewW + 16) f.x = -12;
 
       ctx.beginPath();
-      if (f.layer === 2) {
-        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.8);
+      if (f.layer >= 2) {
+        const haloMult = f.layer === 3 ? 2.4 : 1.9;
+        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * haloMult);
         grad.addColorStop(0, `rgba(${snowRgb}, ${f.alpha})`);
-        grad.addColorStop(0.55, `rgba(${snowRgb}, ${f.alpha * 0.45})`);
+        grad.addColorStop(0.45, `rgba(${snowRgb}, ${f.alpha * 0.4})`);
         grad.addColorStop(1, `rgba(${snowRgb}, 0)`);
         ctx.fillStyle = grad;
-        ctx.arc(f.x, f.y, f.r * 1.8, 0, Math.PI * 2);
+        ctx.arc(f.x, f.y, f.r * haloMult, 0, Math.PI * 2);
         ctx.fill();
       } else {
         ctx.fillStyle = `rgba(${snowRgb}, ${f.alpha})`;
@@ -306,11 +337,13 @@
       }
     }
 
-    // Sparks (fireworks, tap starbursts, pointer stardust)
+    // Sparks with delicate luminous comet tails (fireworks, tap starbursts, pointer stardust)
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i];
-      s.vx *= 0.972;
-      s.vy = s.vy * 0.972 + s.gravity;
+      s.px = s.x;
+      s.py = s.y;
+      s.vx *= 0.966;
+      s.vy = s.vy * 0.966 + s.gravity;
       s.x += s.vx;
       s.y += s.vy;
       s.life -= s.decay;
@@ -320,18 +353,35 @@
         continue;
       }
 
-      const twinkle = 0.72 + 0.28 * Math.sin(s.life * 26);
-      const alpha = Math.max(0, Math.min(1, s.life * twinkle));
-      if (s.kind === 'star' || (s.kind === 'firework' && s.r > 2.0)) {
-        drawStarGlyph(s.x, s.y, s.r * (0.55 + 0.45 * s.life), s.color, alpha);
+      const twinkle = 0.78 + 0.22 * Math.sin(s.life * 20);
+      const alpha = Math.max(0, Math.min(1, s.life * s.life * twinkle));
+
+      // Draw graceful tapered trail behind moving sparks
+      if (s.kind !== 'dust' && s.px != null) {
+        const tailX = s.x - (s.x - s.px) * 3.4;
+        const tailY = s.y - (s.y - s.py) * 3.4;
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = Math.max(0.6, s.r * 0.65 * s.life);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(s.x, s.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (s.kind === 'star' || (s.kind === 'firework' && s.r > 1.75)) {
+        drawStarGlyph(s.x, s.y, s.r * (0.5 + 0.5 * s.life), s.color, alpha);
       } else {
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.fillStyle = s.color;
         ctx.shadowColor = s.color;
-        ctx.shadowBlur = s.r * 3.5;
+        ctx.shadowBlur = s.r * 3.2;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r * (0.5 + 0.5 * s.life), 0, Math.PI * 2);
+        ctx.arc(s.x, s.y, s.r * (0.45 + 0.55 * s.life), 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -687,9 +737,9 @@
   }
 
   function onStageClick(ev) {
-    // Ignore clicks on buttons, wallpaper modal, or the star hotspot
+    // Ignore clicks on dock cluster, wallpaper modal, or star hotspot
     if (
-      ev.target.closest('.dock') ||
+      ev.target.closest('#dock-cluster') ||
       ev.target.closest('#star-hotspot') ||
       ev.target.closest('.wallpaper-card')
     ) {
@@ -698,19 +748,30 @@
     if (!els.wallpaperModal.classList.contains('hidden')) {
       return;
     }
-    spawnSparkleBurst(ev.clientX, ev.clientY, 16, ['#ffe6a3', '#5eead4', '#f5d078', '#ffffff']);
+    // If dock is expanded, clicking blank space gently collapses it
+    if (state.dockOpen) {
+      setDockOpen(false);
+      return;
+    }
+    spawnSparkleBurst(ev.clientX, ev.clientY, 15, ['#fae3aa', '#5eead4', '#edd08c', '#ffffff']);
   }
 
   // ── Event Binding ──
   function bindEvents() {
     window.addEventListener('resize', () => {
       resizeCanvas();
-      if (snowflakes.length < (viewW < 600 ? 85 : 120)) initSnowflakes();
+      if (snowflakes.length < (viewW < 600 ? 95 : 140)) initSnowflakes();
     });
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerup', () => { lastPtr.active = false; }, { passive: true });
     document.addEventListener('click', onStageClick);
+
+    // Collapsible Liquid-Glass Orb Toggle
+    els.btnDockToggle.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      setDockOpen(!state.dockOpen);
+    });
 
     // Tree-Top Star -> Gentle Multi-Wave Stardust Fireworks (No Popup Card)
     els.starHotspot.addEventListener('click', (ev) => {
@@ -727,7 +788,10 @@
     });
     els.btnAtmo.addEventListener('click', cycleAtmosphere);
     els.btnMusic.addEventListener('click', toggleMusicBox);
-    els.btnWallpaper.addEventListener('click', handleWallpaperClick);
+    els.btnWallpaper.addEventListener('click', () => {
+      setDockOpen(false);
+      handleWallpaperClick();
+    });
 
     // 4K Wallpaper Modal
     const closeWp = () => els.wallpaperModal.classList.add('hidden');
@@ -737,10 +801,13 @@
       if (ev.target === els.wallpaperModal) closeWp();
     });
 
-    // Escape closes wallpaper modal
+    // Escape closes wallpaper modal or collapses dock
     document.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape' && !els.wallpaperModal.classList.contains('hidden')) {
+      if (ev.key !== 'Escape') return;
+      if (!els.wallpaperModal.classList.contains('hidden')) {
         closeWp();
+      } else if (state.dockOpen) {
+        setDockOpen(false);
       }
     });
 
