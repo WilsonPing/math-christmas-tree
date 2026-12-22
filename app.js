@@ -15,18 +15,6 @@
     atmoLabel: $('atmo-label'),
     btnMusic: $('btn-music'),
     btnWallpaper: $('btn-wallpaper'),
-    greetingModal: $('greeting-modal'),
-    btnCloseCard: $('btn-close-card'),
-    cardToDisplay: $('card-to-display'),
-    cardFromDisplay: $('card-from-display'),
-    cardPoem: $('card-poem'),
-    cardFootnote: $('card-footnote'),
-    inputTo: $('input-to'),
-    inputFrom: $('input-from'),
-    btnCopyLink: $('btn-copy-link'),
-    btnCardFirework: $('btn-card-firework'),
-    btnSeven: $('btn-seven'),
-    sevenBubble: $('seven-bubble'),
     wallpaperModal: $('wallpaper-modal'),
     wpPreviewImg: $('wp-preview-img'),
     btnCloseWp: $('btn-close-wp'),
@@ -41,31 +29,16 @@
     { key: 'candlelight', name: '暖金烛光', theme: '#0c0603' }
   ];
 
-  const ANGELINE_PARAGRAPHS = [
-    '这学期两篇大论文辛苦了，从一遍遍改结构到卡着字数核对细节，你真的很认真。',
-    '用十六层公式和哈密顿方程搭了这棵树，算是把我最熟悉的东西，换成只属于你的圣诞灯。',
-    '祝你圣诞快乐，接下来好好歇一歇，少点焦虑，稳稳拿到想要的 First Class，一直开心。'
-  ];
-
-  const UNIVERSAL_PARAGRAPHS = [
-    '愿你的冬夜如 Stokes 定理般首尾相通，如完备空间般每一份奔赴皆有归处。',
-    '十六层手写公式与漫天星尘，此刻在冬夜里为你收束成一束温暖的光。',
-    '祝你圣诞快乐，新的一年少些烦恼，一切顺遂，平安喜乐。'
-  ];
-
   const state = {
     atmoIdx: 0,
     musicPlaying: false,
     lightingRaf: null,
     motionBound: false,
     lastShakeAt: 0,
-    sevenTimer: null,
-    toastTimer: null,
-    toParam: '',
-    fromParam: ''
+    toastTimer: null
   };
 
-  // ── Toast & Clipboard ──
+  // ── Toast ──
   function showToast(msg, ms) {
     els.toast.textContent = msg;
     els.toast.classList.remove('hidden');
@@ -73,97 +46,6 @@
     state.toastTimer = setTimeout(() => {
       els.toast.classList.add('hidden');
     }, ms || 2400);
-  }
-
-  async function copyText(text) {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-        return true;
-      }
-    } catch (_) {}
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    let ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } catch (_) {
-      ok = false;
-    }
-    document.body.removeChild(ta);
-    return ok;
-  }
-
-  function escHtml(s) {
-    return String(s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-  }
-
-  // ── Greeting Card Personalization (?to=...&from=...) & Seven Easter Egg ──
-  function isAngelineRecipient(name) {
-    const t = String(name || '').trim();
-    if (!t) return true;
-    return /^(宁宁|angeline|ningning|宁宁（angeline）|宁宁\(angeline\))$/i.test(t);
-  }
-
-  function renderGreetingCard() {
-    const rawTo = state.toParam.trim();
-    const rawFrom = state.fromParam.trim();
-    const isAngeline = isAngelineRecipient(rawTo);
-
-    els.cardToDisplay.textContent = rawTo || '宁宁（Angeline）';
-    els.cardFromDisplay.textContent = rawFrom || 'Wilson';
-
-    const paragraphs = isAngeline ? ANGELINE_PARAGRAPHS : UNIVERSAL_PARAGRAPHS;
-    els.cardPoem.innerHTML = paragraphs.map((p) => `<p>${escHtml(p)}</p>`).join('');
-    els.cardFootnote.textContent = isAngeline
-      ? 'Merry Christmas, Angeline — no deadlines tonight.'
-      : 'May every winter path converge in warmth, peace & starlight.';
-  }
-
-  function initUrlPersonalization() {
-    const params = new URLSearchParams(window.location.search);
-    const to = (params.get('to') || '').trim().slice(0, 24);
-    const from = (params.get('from') || '').trim().slice(0, 24);
-    state.toParam = to;
-    state.fromParam = from;
-    els.inputTo.value = to;
-    els.inputFrom.value = from;
-    renderGreetingCard();
-
-    if (to) {
-      document.title = `To ${to} · 数学公式圣诞树`;
-    }
-  }
-
-  function buildShareUrl() {
-    const url = new URL(window.location.href);
-    url.search = '';
-    const to = els.inputTo.value.trim();
-    const from = els.inputFrom.value.trim();
-    if (to) url.searchParams.set('to', to);
-    if (from && from !== 'Wilson') url.searchParams.set('from', from);
-    else if (to && from) url.searchParams.set('from', from);
-    return url.toString();
-  }
-
-  function triggerSevenBubble() {
-    els.sevenBubble.classList.add('show');
-    if (state.sevenTimer) clearTimeout(state.sevenTimer);
-    state.sevenTimer = setTimeout(() => {
-      els.sevenBubble.classList.remove('show');
-    }, 2800);
-
-    // Subtle champagne-gold micro-sparkles around the Westie icon
-    const r = els.btnSeven.getBoundingClientRect();
-    spawnSparkleBurst(r.left + r.width / 2, r.top + r.height / 2, 12, ['#ffe6a3', '#f5d078', '#ffffff']);
   }
 
   // ═══════════════════════════════════════════════════════════
@@ -805,16 +687,15 @@
   }
 
   function onStageClick(ev) {
-    // Ignore clicks on buttons, modals, or the star hotspot
+    // Ignore clicks on buttons, wallpaper modal, or the star hotspot
     if (
       ev.target.closest('.dock') ||
       ev.target.closest('#star-hotspot') ||
-      ev.target.closest('.greeting-card') ||
       ev.target.closest('.wallpaper-card')
     ) {
       return;
     }
-    if (!els.greetingModal.classList.contains('hidden') || !els.wallpaperModal.classList.contains('hidden')) {
+    if (!els.wallpaperModal.classList.contains('hidden')) {
       return;
     }
     spawnSparkleBurst(ev.clientX, ev.clientY, 16, ['#ffe6a3', '#5eead4', '#f5d078', '#ffffff']);
@@ -831,54 +712,10 @@
     window.addEventListener('pointerup', () => { lastPtr.active = false; }, { passive: true });
     document.addEventListener('click', onStageClick);
 
-    // Tree-Top Star -> Fireworks + Hidden Black-Gold Greeting Card
+    // Tree-Top Star -> Gentle Multi-Wave Stardust Fireworks (No Popup Card)
     els.starHotspot.addEventListener('click', (ev) => {
       ev.stopPropagation();
       launchStarFireworks();
-      setTimeout(() => {
-        els.greetingModal.classList.remove('hidden');
-      }, 260);
-    });
-
-    // Greeting Card Controls
-    els.btnCloseCard.addEventListener('click', () => {
-      els.greetingModal.classList.add('hidden');
-      els.sevenBubble.classList.remove('show');
-    });
-    els.greetingModal.addEventListener('click', (ev) => {
-      if (ev.target === els.greetingModal) {
-        els.greetingModal.classList.add('hidden');
-        els.sevenBubble.classList.remove('show');
-      }
-    });
-
-    els.inputTo.addEventListener('input', () => {
-      state.toParam = els.inputTo.value;
-      renderGreetingCard();
-    });
-    els.inputFrom.addEventListener('input', () => {
-      state.fromParam = els.inputFrom.value;
-      renderGreetingCard();
-    });
-
-    els.btnCopyLink.addEventListener('click', async () => {
-      const shareUrl = buildShareUrl();
-      const ok = await copyText(shareUrl);
-      const who = els.inputTo.value.trim() || '宁宁（Angeline）';
-      showToast(ok ? `已复制给 ${who} 的专属链接，发去微信吧` : '复制失败，请手动复制地址栏链接', 2600);
-    });
-
-    els.btnCardFirework.addEventListener('click', () => {
-      launchStarFireworks();
-      const cx = viewW * 0.5;
-      const cy = viewH * 0.24;
-      spawnFireworkWave(cx, cy, 42, 1.1);
-    });
-
-    // Mini Westie Seven Easter Egg
-    els.btnSeven.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      triggerSevenBubble();
     });
 
     // Bottom Dock Buttons
@@ -900,13 +737,9 @@
       if (ev.target === els.wallpaperModal) closeWp();
     });
 
-    // Escape closes active modal
+    // Escape closes wallpaper modal
     document.addEventListener('keydown', (ev) => {
-      if (ev.key !== 'Escape') return;
-      if (!els.greetingModal.classList.contains('hidden')) {
-        els.greetingModal.classList.add('hidden');
-        els.sevenBubble.classList.remove('show');
-      } else if (!els.wallpaperModal.classList.contains('hidden')) {
+      if (ev.key === 'Escape' && !els.wallpaperModal.classList.contains('hidden')) {
         closeWp();
       }
     });
@@ -922,7 +755,6 @@
 
   // ── Bootstrap ──
   function init() {
-    initUrlPersonalization();
     resizeCanvas();
     initSnowflakes();
     bindEvents();
