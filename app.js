@@ -688,7 +688,7 @@
 
   function openWallpaperModal() {
     if (!els.wpPreviewImg.getAttribute('src')) {
-      els.wpPreviewImg.src = 'assets/tree-4k.png';
+      els.wpPreviewImg.src = document.getElementById('wp-direct-dl').href;
     }
     els.wallpaperModal.classList.remove('hidden');
   }
@@ -699,7 +699,7 @@
       return;
     }
     const a = document.createElement('a');
-    a.href = 'assets/tree-4k.png';
+    a.href = document.getElementById('wp-direct-dl').href;
     a.download = 'math-christmas-tree-4k.png';
     document.body.appendChild(a);
     a.click();
